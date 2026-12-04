@@ -1001,3 +1001,5 @@ button.deck-tile:hover, button.deck-tile:focus-visible { border-color: var(--bra
    steps 1 and 4 (owner decision, 4 December 2026). */
 body[data-step="flow"] footer, body[data-step="results"] footer { display: none; }
 body[data-step="flow"] .step-nav, body[data-step="results"] .step-nav { border-radius: 12px 12px 0 0; margin-bottom: 0; }
+/* Hubs preview only (serve-local.py): the link to the version published on GitHub Pages, at the far right of the header. */
+.masthead-inner > .online-version { order: 9; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: #f6faf3; color: var(--brand); font-weight: 700; }
