@@ -1,0 +1,44 @@
+{
+  "viareggio": {
+    "name": "Viareggio",
+    "residentPopulation": {
+      "value": 60618,
+      "year": 2024,
+      "publisher": "Istat",
+      "url": "https://www.istat.it/wp-content/uploads/2026/04/09_Focus_Censimento_Popolazione_Toscana_2024.pdf#page=8"
+    },
+    "touristNights": {
+      "value": 858865,
+      "year": 2025,
+      "publisher": "Regione Toscana",
+      "url": "https://dati.toscana.it/it/dataset/movimento-clienti-offerta-ricettiva-2025/resource/4399e210-e5bb-40c9-9fce-b166367f5a94",
+      "scope": "Registered accommodation, excluding tourist rentals in this release",
+      "release": "2026-05-12",
+      "municipalityCode": "46033"
+    },
+    "separatelyCollectedPlasticTonnes": {
+      "value": 1845.509,
+      "year": 2024,
+      "publisher": "ISPRA",
+      "url": "https://www.catasto-rifiuti.isprambiente.it/index.php?aa=2024&cerca=cerca&p=2&pg=mcomune&regid=09046"
+    }
+  },
+  "stintino": {
+    "name": "Stintino",
+    "residentPopulation": {
+      "value": 1554,
+      "year": 2024,
+      "publisher": "Comune di Stintino",
+      "url": "https://piao.dfp.gov.it/data/documents/175206/PIAO_2_.pdf#page=4"
+    }
+  },
+  "ile-rousse": {
+    "name": "L’Île-Rousse (L’Isula)",
+    "residentPopulation": {
+      "value": 3231,
+      "year": 2023,
+      "publisher": "Insee",
+      "url": "https://www.insee.fr/fr/statistiques/1405599?geo=COM-2B134+FE-1"
+    }
+  }
+}

@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#243284">
+  <title>PLASTRON · Marine Plastics Workflow</title>
+  <link rel="stylesheet" href="./workflow.css">
+  <script type="module" src="./workflow.mjs"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      
+      <a class="wordmark" href="./workflow.html"><img src="./www/plastron-logo.svg" alt="PLASTRON" width="131" height="26"></a>
+      <span class="masthead-label" data-translate>Marine plastics recovery and reuse simulator</span>
+      <div class="audience" role="group" aria-label="Choose your view" data-translate-label hidden>
+        <button type="button" data-audience="municipality" data-translate>I represent a town</button>
+        <button type="button" data-audience="enterprise" data-translate>I represent a company</button>
+      </div>
+      <span class="model-version" data-translate>Model v7.0</span>
+      <div class="language-switch" id="language" role="group" aria-label="Interface language" data-translate-label>
+        <button type="button" data-lang="en" lang="en" title="English">EN</button>
+        <button type="button" data-lang="fr" lang="fr" title="Français">FR</button>
+        <button type="button" data-lang="it" lang="it" title="Italiano">IT</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <h1 class="visually-hidden" id="setup-title" data-translate>Marine plastics recovery and reuse simulator</h1>
+    <!-- Pinned at the top while the page scrolls: the four steps, and what a simulation is, with Save and Open. -->
+    <div class="pinned-top">
+      <nav class="steps" aria-label="Steps" data-translate-label>
+        <ol>
+          <li><button type="button" data-step="setup"><span class="step-number">1</span><span data-translate>Set up the simulation</span></button></li>
+          <li><button type="button" data-step="flow"><span class="step-number">2</span><span data-translate>Follow the material</span></button></li>
+          <li><button type="button" data-step="results"><span class="step-number">3</span><span data-translate>Results</span></button></li>
+          <li><button type="button" data-step="analysis"><span class="step-number">4</span><span data-translate>Detailed analysis</span></button></li>
+        </ol>
+      </nav>
+        <div class="scenario-control">
+          <p class="simulation-definition" aria-label="A saved simulation contains" data-translate-label><strong class="simulation-word" data-translate>Simulation</strong> = (<button type="button" class="part-chip" data-part="quantity"><img class="q-icon" src="./www/plastron-o.svg" alt="" aria-hidden="true"> <span class="part-label" data-translate>Quantity</span></button>, <button type="button" class="part-chip" data-part="scenario"><span aria-hidden="true">🧭</span> <span class="part-label" data-translate>Scenario</span></button>, <button type="button" class="part-chip" data-part="pathway"><span aria-hidden="true">🚛</span> <span class="part-label" data-translate>Pathway</span></button>, <button type="button" class="part-chip" data-part="settings"><span aria-hidden="true">⚙️</span> <span class="part-label" data-translate>Technical settings</span></button>)</p>
+          <div class="scenario-files">
+            <button type="button" id="scenario-save"><span aria-hidden="true">💾</span> <span data-translate>Save my simulation</span></button>
+            <button type="button" id="scenario-load"><span aria-hidden="true">📂</span> <span data-translate>Open a saved simulation</span></button>
+            <input type="file" id="scenario-file" accept=".json,application/json" hidden>
+          </div>
+          <p class="scenario-file-status" id="scenario-file-status" role="status"></p>
+        </div>
+    </div>
+
+    <section class="step step-setup" id="step-setup" aria-labelledby="setup-title">
+      <div class="setup-toggle" id="setup-toggle" hidden>
+        <span class="setup-toggle-label" data-translate>Simulation</span>
+        <span class="setup-summary" id="setup-summary"></span>
+        <button type="button" class="setup-toggle-action" id="setup-toggle-action"></button>
+      </div>
+      <div class="setup-body" id="setup-body">
+
+    <section class="pane municipal-panel" id="municipal-dashboard" aria-labelledby="municipal-title">
+      <div class="pane-heading">
+        <div><h2 id="municipal-title" data-translate>Town settings: people and environment</h2>
+          <div id="municipal-projection" class="municipal-projection" aria-live="polite"></div>
+</div>
+        <span class="part-chip"><img class="q-icon" src="./www/plastron-o.svg" alt="" aria-hidden="true"> <span data-translate>Quantity</span></span>
+      </div>
+      <form class="municipal-body" id="municipal-form">
+        <div class="town-groups">
+          <fieldset class="town-group">
+            <legend><span class="town-icon" aria-hidden="true">🏘️</span><span data-translate>Your town</span></legend>
+            <label for="municipality" data-translate>Town profile</label>
+            <select id="municipality">
+              <option value="example" data-translate>Example coastal town</option>
+              <option value="viareggio">Viareggio</option>
+              <option value="stintino">Stintino</option>
+              <option value="ile-rousse">L’Île-Rousse (L’Isula)</option>
+              <option value="custom" data-translate>Enter my town</option>
+            </select>
+            <div id="municipal-town-name"></div>
+            <p id="municipal-profile-note" class="municipal-note"></p>
+            <div id="municipal-sources" class="municipal-sources"></div>
+          </fieldset>
+          <div id="municipal-fields" class="town-groups-fields"></div>
+        </div>
+      </form>
+    </section>
+
+    <dialog class="explain" id="estimate-explain" aria-labelledby="estimate-explain-title">
+      <div class="explain-head">
+        <h2 id="estimate-explain-title" data-translate>How the town estimate works</h2>
+        <button type="button" class="explain-close" id="estimate-explain-close" aria-label="Close" data-translate-label>✕</button>
+      </div>
+      <div id="estimate-explain-body"></div>
+    </dialog>
+
+    <section class="pane company-quantity" id="company-quantity" aria-labelledby="company-quantity-title" hidden>
+      <div class="pane-heading">
+        <div>
+          <h2 id="company-quantity-title" data-translate>How much marine plastic?</h2>
+          <p data-translate>The marine litter collected on the coast in a year, before sorting. All three pathways start from this quantity.</p>
+        </div>
+        <span class="part-chip"><img class="q-icon" src="./www/plastron-o.svg" alt="" aria-hidden="true"> <span data-translate>Quantity</span></span>
+      </div>
+      <div class="company-quantity-body" id="company-quantity-fields"></div>
+    </section>
+
+    <dialog class="explain" id="info-explain" aria-labelledby="info-explain-title">
+      <div class="explain-head">
+        <h2 id="info-explain-title"></h2>
+        <button type="button" class="explain-close" id="info-explain-close" aria-label="Close" data-translate-label>✕</button>
+      </div>
+      <div id="info-explain-body"></div>
+    </dialog>
+
+    <section class="pane strategy-panel" aria-labelledby="strategy-title">
+      <div class="pane-heading">
+        <div>
+          <h2 id="strategy-title" data-translate>Three PLASTRON scenarios against the status quo: what does the plastic become?</h2>
+          <p><span data-translate>Three uses of the recovered plastic, studied by the PLASTRON project.</span>
+            <button type="button" class="explain-link" data-info="scenarios" data-translate>How do the scenarios work?</button></p>
+        </div>
+        <button type="button" class="reset" id="reset" title="Puts back this scenario’s values if you changed any technical setting." data-translate-title hidden><span aria-hidden="true">↺</span> <span data-translate>Undo my changes to the technical settings</span></button>
+        <span class="part-chip"><span aria-hidden="true">🧭</span> <span data-translate>Scenario</span></span>
+      </div>
+      <div class="strategy-body">
+        <fieldset class="strategy-cards" id="preset-choice">
+          <legend class="visually-hidden" data-translate>Scenario</legend>
+          <label class="strategy-card"><input type="radio" name="preset" value="baseline_revet" checked>
+            <span class="strategy-icon" aria-hidden="true">⚖️</span>
+            <span class="strategy-title" data-translate>Mixed products</span>
+            <span class="strategy-text" data-translate>The reference case. Part of the recovered plastic is sold as washed flakes; the rest becomes a blend, half printed in 3D in the town and half sold as pellets.</span></label>
+          <label class="strategy-card"><input type="radio" name="preset" value="flakes_focus">
+            <span class="strategy-icon" aria-hidden="true">♻️</span>
+            <span class="strategy-title" data-translate>Flakes only</span>
+            <span class="strategy-text" data-translate>All recovered plastic is sold as washed flakes: no blend and no 3D printer. The least equipment.</span></label>
+          <label class="strategy-card"><input type="radio" name="preset" value="high_3d_municipal">
+            <span class="strategy-icon" aria-hidden="true">🖨️</span>
+            <span class="strategy-title" data-translate>Municipal 3D printing</span>
+            <span class="strategy-text" data-translate>All recovered plastic becomes blend for 3D printing in the town, valued as objects the town would otherwise buy, such as benches, bins or signs.</span></label>
+          <div class="strategy-card status-quo-ref">
+            <span class="strategy-icon" aria-hidden="true">🗑️</span>
+            <span class="strategy-title" data-translate>Status quo</span>
+            <span class="strategy-text" data-translate>No recycling: the baseline each scenario is measured against.</span></div>
+        </fieldset>
+        <p class="shiny-note" id="preset-note" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section class="pane pathway-panel" aria-labelledby="pathway-title">
+      <div class="pane-heading">
+        <div>
+          <h2 id="pathway-title" data-translate>Where is the plastic processed?</h2>
+          <p><span data-translate>The status quo, with no recycling, is the baseline. Step 2 compares the costs of all three.</span>
+            <button type="button" class="explain-link" data-info="pathways" data-translate>How do the pathways work?</button></p>
+        </div>
+        <span class="part-chip"><span aria-hidden="true">🚛</span> <span data-translate>Pathway</span></span>
+      </div>
+      <fieldset class="pathway-cards" id="pathway-choice">
+        <legend class="visually-hidden" data-translate>Pathway</legend>
+        <label class="strategy-card pathway-card"><input type="radio" name="pathway" value="revet" checked>
+          <span class="strategy-icon" aria-hidden="true">🚛</span>
+          <span class="strategy-title" data-translate>Centralized REVET</span>
+          <span class="strategy-text" data-translate>Recycled at REVET, in Tuscany.</span></label>
+        <label class="strategy-card pathway-card"><input type="radio" name="pathway" value="local">
+          <span class="strategy-icon" aria-hidden="true">🏭</span>
+          <span class="strategy-title" data-translate>Local plant</span>
+          <span class="strategy-text" data-translate>Recycled in the town, with its own machines.</span></label>
+        <label class="strategy-card pathway-card status-quo"><input type="radio" name="pathway" value="status">
+          <span class="strategy-icon" aria-hidden="true">🗑️</span>
+          <span class="strategy-title" data-translate>Status quo</span>
+          <span class="strategy-text" data-translate>No recycling: everything goes to landfill or incineration.</span></label>
+      </fieldset>
+    </section>
+
+    <details class="pane parameter-panel">
+      <summary><span class="part-chip"><span aria-hidden="true">⚙️</span> <span data-translate>Technical settings</span></span><span class="settings-summary" id="settings-summary"></span></summary>
+      <p data-translate>Changes apply to all three pathways. Each pathway uses the assumptions that apply to it. Select a value, or its ? button, to see what it means.</p>
+      <div class="parameter-tools">
+        <button type="button" id="parameters-open-all"><span aria-hidden="true">⊞</span> <span data-translate>Open all groups</span></button>
+        <button type="button" id="parameters-close-all"><span aria-hidden="true">⊟</span> <span data-translate>Close all groups</span></button>
+      </div>
+      <div class="parameter-layout">
+        <div id="all-parameters"></div>
+        <aside class="parameter-guide" id="parameter-guide" aria-live="polite" aria-labelledby="parameter-guide-title">
+          <h3 id="parameter-guide-title" data-translate>About this value</h3>
+          <div id="parameter-guide-body"></div>
+        </aside>
+      </div>
+    </details>
+
+      <div class="setup-bar" id="setup-bar">
+        <div class="setup-bar-summary">
+          <span class="part-chip" title="Quantity" data-translate-title><img class="q-icon" src="./www/plastron-o.svg" alt="" aria-hidden="true"> <span id="bar-quantity"></span></span>
+          <span class="part-chip" title="Scenario" data-translate-title><span aria-hidden="true">🧭</span> <span id="bar-scenario"></span></span>
+          <span class="part-chip" title="Pathway" data-translate-title><span aria-hidden="true">🚛</span> <span id="bar-pathway"></span></span>
+          <span class="part-chip" title="Technical settings" data-translate-title><span aria-hidden="true">⚙️</span> <span id="bar-settings"></span></span>
+        </div>
+        <div class="setup-bar-actions">
+          <button type="submit" form="municipal-form" value="play" class="bar-primary town-only" data-translate>Run the simulation and watch the material flow</button>
+          <button type="button" id="company-play" class="bar-primary company-only" data-translate>Run the simulation and watch the material flow</button>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <section class="step" id="step-flow" aria-labelledby="comparison-title" hidden>
+    <div class="pane pathway-switch" id="pathway-comparison">
+      <div class="section-title">
+        <h2 id="comparison-title"><span class="part-chip"><span aria-hidden="true">🚛</span> <span data-translate>Pathway</span></span> <span class="heading-hint" data-translate>Try another pathway: the material flow below follows it</span></h2>
+        <span data-translate>Net cost per year</span>
+      </div>
+      <p class="comparison-note" id="comparison-note"></p>
+      <div class="comparisons" id="comparison" aria-label="Pathways" data-translate-label></div>
+    </div>
+
+
+    <div class="workspace">
+      <section class="pane workflow" aria-labelledby="flow-title">
+        <div class="pane-heading">
+          <div>
+            <h2 id="flow-title" data-translate>Material workflow</h2>
+            <p data-translate>Select a stage to inspect its flows and assumptions.</p>
+          </div>
+          <span class="flow-unit" data-translate>kg / year</span>
+        </div>
+        <div class="flow-player" role="group" aria-label="Flow playback" data-translate-label>
+          <div class="flow-player-buttons">
+            <button type="button" class="play-flow" id="flow-play"></button>
+            <button type="button" id="flow-prev" data-translate>Previous step</button>
+            <button type="button" id="flow-next" data-translate>Next step</button>
+            <button type="button" id="flow-all" data-translate>Show all flows</button>
+          </div>
+          <p id="flow-progress" role="status"></p>
+        </div>
+        <div id="guide-mobile"></div>
+        <p class="diagram-scroll-hint" data-translate>Scroll sideways to see the full workflow.</p>
+        <div class="diagram-scroll" tabindex="0" role="region" aria-label="Workflow diagram" data-translate-label>
+          <div class="diagram" id="diagram">
+            <!-- A picture above each column of stages, without text: the stage names are in the boxes below. -->
+            <div class="phase-strip" id="phase-strip" aria-hidden="true">
+              <span data-col="1"><span class="phase-icon"><img src="./www/plastron-o.svg" alt=""></span><span class="phase-name" data-translate>Collection</span></span>
+              <span data-col="2"><span class="phase-icon">🧤</span><span class="phase-name" data-translate>Sorting</span></span>
+              <span data-col="3"><span class="phase-icon">🚛</span><span class="phase-name" data-translate>Transport</span></span>
+              <span data-col="4"><span class="phase-icon">🫧</span><span class="phase-name" data-translate>Recycling</span></span>
+              <span data-col="5"><span class="phase-icon">🧪</span><span class="phase-name" data-translate>Blend</span></span>
+              <span data-col="6"><span class="phase-icon">📦</span><span class="phase-name" data-translate>Products</span></span>
+              <span data-col="7"><span class="phase-icon">🪑</span><span class="phase-name" data-translate>Town</span></span>
+            </div>
+            <!-- What each row means: where the material ends up. -->
+            <div class="row-labels" aria-hidden="true">
+              <span data-translate>Disposal</span><span data-translate>Main line</span><span data-translate>Inputs</span>
+              <span data-translate>Products</span><span data-translate>Back to the town</span>
+            </div>
+            <canvas id="edges" aria-hidden="true"></canvas>
+            <div class="nodes" id="nodes"></div>
+          </div>
+        </div>
+        <div class="legend" aria-label="Stage types" data-translate-label>
+          <span><i class="source"></i><span data-translate>Collection &amp; logistics</span></span>
+          <span><i class="process"></i><span data-translate>Processing</span></span>
+          <span><i class="input"></i><span data-translate>Blend inputs</span></span>
+          <span><i class="output"></i><span data-translate>Products</span></span>
+          <span><i class="waste"></i><span data-translate>Disposal</span></span>
+          <span><i class="outside"></i><span data-translate>Outside this pathway</span></span>
+          <span><i class="skipped"></i><span data-translate>Skipped</span></span>
+        </div>
+      </section>
+
+      <aside class="pane inspector" aria-labelledby="stage-title">
+        <div class="pane-heading">
+          <div>
+            <div class="stage-type" id="stage-type"></div>
+            <h2 id="stage-title"></h2>
+          </div>
+          <!-- Play or pause from the panel the eyes follow during playback; it mirrors the main Play button. -->
+          <button type="button" class="inspector-play" id="inspector-play"></button>
+        </div>
+        <div id="guide-desktop">
+          <section class="stage-guide" id="stage-guide" aria-labelledby="guide-title">
+            <h3 id="guide-title" data-translate>What happens here</h3>
+            <div id="guide-scene"></div>
+            <div id="guide-branches"></div>
+            <button type="button" class="guide-calculation" id="guide-calculation" data-translate>See the calculation</button>
+          </section>
+        </div>
+        <div id="stage-detail"></div>
+        <div id="stage-inputs"></div>
+      </aside>
+    </div>
+      <div class="step-nav">
+        <button type="button" data-goto="setup" data-translate>Back</button>
+        <button type="button" class="step-next" data-goto="results" data-translate>Next: results</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-results" aria-labelledby="balance-title" hidden>
+    <section class="pane balance" aria-labelledby="balance-title">
+      <div class="pane-heading">
+        <div>
+          <h2 id="balance-title" data-translate>Your results</h2>
+          <p data-translate>A short summary to present, one slide at a time.</p>
+        </div>
+        <button type="button" class="deck-present" id="deck-present"><span aria-hidden="true">⛶</span> <span data-translate>Present</span></button>
+      </div>
+      <!-- The results as slides: one message, one icon and one figure each. workflow.mjs fills them (renderDeck). -->
+      <div class="deck" id="deck" tabindex="0" role="region" aria-roledescription="carousel" aria-labelledby="balance-title">
+        <div class="deck-track" aria-live="polite">
+          <article class="slide" data-slide="glance" aria-roledescription="slide">
+            <h3 data-translate>At a glance</h3>
+            <div class="slide-body" id="slide-glance"></div>
+          </article>
+          <article class="slide" data-slide="plastic" aria-roledescription="slide" hidden>
+            <h3 data-translate>The plastic recovered</h3>
+            <div class="slide-body" id="slide-plastic"></div>
+          </article>
+          <article class="slide" data-slide="cost" aria-roledescription="slide" hidden>
+            <h3 data-translate>What it costs each year</h3>
+            <div class="slide-body" id="slide-cost"></div>
+          </article>
+          <article class="slide" data-slide="climate" aria-roledescription="slide" hidden>
+            <h3 data-translate>The climate</h3>
+            <div class="slide-body" id="slide-climate"></div>
+          </article>
+          <article class="slide" data-slide="unit" aria-roledescription="slide" hidden>
+            <h3 data-translate>Per kilo, and who contributes</h3>
+            <div class="slide-body" id="slide-unit"></div>
+          </article>
+          <article class="slide" data-slide="all" aria-roledescription="slide" hidden>
+            <h3 data-translate>All the figures</h3>
+            <div class="slide-body slide-all">
+              <dl id="balance"></dl>
+              <details class="accounting">
+                <summary data-translate>Accounting assumptions</summary>
+                <p data-translate>Net cost subtracts product sales, the modeled value of 3D objects and EPR compensation from gross costs. The 3D value can represent avoided procurement expenses.</p>
+                <p data-translate>The production cost per kilogram covers downstream processing and logistics. It excludes collection, pre-sorting and disposal.</p>
+                <p data-translate>The carbon indicator applies an avoided-emissions factor to sorted recyclables and deducts the footprint of Refillen. The model calculates no separate freight or machine emissions.</p>
+              </details>
+            </div>
+          </article>
+        </div>
+        <div class="deck-nav">
+          <button type="button" class="deck-arrow" id="deck-prev" aria-label="Previous slide" data-translate-label>←</button>
+          <div class="deck-dots" id="deck-dots"></div>
+          <span class="deck-count" id="deck-count"></span>
+          <button type="button" class="deck-arrow" id="deck-next" aria-label="Next slide" data-translate-label>→</button>
+        </div>
+      </div>
+    </section>
+
+      <div class="step-nav">
+        <button type="button" data-goto="flow" data-translate>Back</button>
+        <button type="button" class="step-next" data-goto="analysis" data-translate>Next: detailed analysis</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-analysis" aria-labelledby="analysis-title" hidden>
+    <section class="pane analysis" aria-labelledby="analysis-title">
+      <details id="analysis-panel">
+        <summary><h2 id="analysis-title" data-translate>Detailed analysis</h2>
+          <span data-translate>Charts, summary table, recipe, sensitivity and reference data</span></summary>
+        <p class="municipal-note" id="analysis-pathway" role="status"></p>
+        <div class="analysis-tabs" id="analysis-tabs" role="tablist" aria-label="Detailed analysis" data-translate-label>
+          <button type="button" role="tab" id="tab-pathways" data-tab="pathways" aria-controls="analysis-pathways" data-translate>Pathways</button>
+          <button type="button" role="tab" id="tab-town" data-tab="town" aria-controls="municipal-decisions" data-translate>Plan it for your town</button>
+          <button type="button" role="tab" id="tab-recipe" data-tab="recipe" aria-controls="analysis-recipe" data-translate>Recipe and additives</button>
+          <button type="button" role="tab" id="tab-sensitivity" data-tab="sensitivity" aria-controls="analysis-sensitivity" data-translate>Sensitivity</button>
+          <button type="button" role="tab" id="tab-references" data-tab="references" aria-controls="analysis-references" data-translate>About and references</button>
+        </div>
+
+        <div class="analysis-view" id="analysis-pathways" role="tabpanel" aria-labelledby="tab-pathways">
+          <div class="chart-grid">
+            <figure class="chart-card">
+              <figcaption data-translate>Gross cost, revenue and net cost by pathway</figcaption>
+              <div class="chart" id="chart-comparison"></div>
+              <div id="chart-comparison-data" class="chart-data"></div>
+            </figure>
+            <figure class="chart-card">
+              <figcaption data-translate>Cost and revenue breakdown of the recycling pathway</figcaption>
+              <div class="chart" id="chart-breakdown"></div>
+              <div id="chart-breakdown-data" class="chart-data"></div>
+            </figure>
+          </div>
+          <h3 data-translate>Summary of material, cost and emission indicators</h3>
+          <div id="summary-table" class="analysis-table"></div>
+        </div>
+
+        <div class="analysis-view municipal-decisions" id="municipal-decisions" role="tabpanel" aria-labelledby="tab-town" hidden>
+          <!-- A planning tool, not a result: moved from step 3 to step 4 on 4 December 2026. -->
+          <div class="pane-heading">
+            <div>
+              <h3 id="municipal-decisions-title" data-translate>Plan it for your town</h3>
+              <p data-translate>Check how much plastic you could recover, what you might spend and which equipment you would need.</p>
+            </div>
+          </div>
+          <div class="municipal-body">
+            <p id="decision-prompt" class="municipal-note" data-translate>Run your town’s simulation in step 1 to compare these options.</p>
+            <div id="decision-ready" hidden>
+              <div class="decision-goals">
+                <div class="field">
+                  <label for="decision-target" data-translate>Share of collected plastic you want to recover (%)</label>
+                  <input id="decision-target" type="number" step="any" min="0" max="100" value="40">
+                </div>
+                <div class="field">
+                  <label for="decision-budget" data-translate>Annual net budget limit (€)</label>
+                  <input id="decision-budget" type="number" step="any" min="0" aria-describedby="decision-budget-note">
+                  <p class="municipal-note" id="decision-budget-note" data-translate>Leave blank to compare with what disposal costs today in the model.</p>
+                </div>
+              </div>
+              <div class="decision-recovery" id="decision-recovery" aria-live="polite"></div>
+              <details class="decision-equipment">
+                <summary data-translate>Which equipment can you already use?</summary>
+                <p data-translate>Select equipment that is available and suitable for the expected amount.</p>
+                <div id="decision-equipment-fields" class="parameter-grid"></div>
+              </details>
+              <div class="decision-cards" id="decision-options"></div>
+              <p class="municipal-note" id="decision-saving"></p>
+              <p class="municipal-note" data-translate>Equipment already available removes its purchase cost from this comparison. Running costs still apply. Check equipment capacity, permits and buyers locally.</p>
+              <p class="municipal-note" data-translate>Net cost includes sales and the estimated value of 3D objects. That value may represent purchases avoided by the town.</p>
+            </div>
+          </div>
+        </div>
+        <div class="analysis-view" id="analysis-recipe" role="tabpanel" aria-labelledby="tab-recipe" hidden>
+          <div class="chart-grid">
+            <figure class="chart-card">
+              <figcaption data-translate>Composition of the blend</figcaption>
+              <div class="chart" id="chart-recipe"></div>
+              <div id="chart-recipe-data" class="chart-data"></div>
+            </figure>
+            <figure class="chart-card">
+              <figcaption data-translate>Annual mass of Refillen and additives</figcaption>
+              <div class="chart" id="chart-additive-mass"></div>
+              <div id="chart-additive-mass-data" class="chart-data"></div>
+            </figure>
+            <figure class="chart-card">
+              <figcaption data-translate>Annual cost of Refillen and additives</figcaption>
+              <div class="chart" id="chart-additive-cost"></div>
+              <div id="chart-additive-cost-data" class="chart-data"></div>
+              <p class="municipal-note" data-translate>A zero or negative cost (in green) means a by-product supplier pays to hand over the filler, for example eggshell carbonate.</p>
+            </figure>
+            <figure class="chart-card wide">
+              <figcaption data-translate>Mechanical properties benchmark (AIAS 2025, University of Genoa, REVET)</figcaption>
+              <div id="properties-table" class="analysis-table"></div>
+            </figure>
+          </div>
+        </div>
+
+        <div class="analysis-view" id="analysis-sensitivity" role="tabpanel" aria-labelledby="tab-sensitivity" hidden>
+          <figure class="chart-card">
+            <figcaption data-translate>Sensitivity of the annual net result to 18 assumptions (±30%)</figcaption>
+            <div class="chart chart-tall" id="chart-sensitivity"></div>
+            <div id="chart-sensitivity-data" class="chart-data"></div>
+          </figure>
+          <p class="municipal-note" data-translate>Each assumption moves by 30% down (hatched bar) and up (plain bar) while all others stay fixed. The net result is revenue minus gross cost, so a positive change improves the balance. Shares are capped at their maximum, and a filler price of zero moves to −1 and +1 €/kg.</p>
+        </div>
+
+        <div class="analysis-view" id="analysis-references" role="tabpanel" aria-labelledby="tab-references" hidden>
+          <h3 data-translate>About the model</h3>
+          <p data-translate>PLASTRON Marine v7.0 is a project of the Interreg Italy–France Maritime 2021–2027 programme. The simulator models the circular economy of marine plastic litter collected along Mediterranean coasts: Stintino in Sardinia, L’Île-Rousse in Corsica, and Tuscany. It compares centralized mechanical recycling at REVET in Tuscany with local processing at the pilot site, in economic, logistic, energy and environmental terms.</p>
+          <h3 data-translate>Version 7.0 changes (consortium decisions of 20 October 2026)</h3>
+          <ul class="reference-list">
+            <li data-translate>Refillen is spelled consistently, and its unit price is 0.50 €/kg for small-batch supply.</li>
+            <li data-translate>PET never enters 3D printing: all sorted PET is sold in bulk (about 200–230 €/t, 0.22 €/kg by default). The 95% REVET conversion rate applies only to MPO after sorting.</li>
+            <li data-translate>The blend never exceeds 100%: one assumption sets the share of additives and fillers (about 30%, with eggshell carbonate at about 20% of the mixture, which can have a zero or negative cost), and two linked assumptions split the plastic portion between Refillen and marine MPO (about 65% and 35%). Separate recipes for 3D printing and for market pellets are possible.</li>
+            <li data-translate>Land and sea freight form a single stream of about 20 t per trip, with an optional return trip for pellets sent back to the pilot town for 3D printing.</li>
+            <li data-translate>The 3D printer costs 21,000 € and disposal 135 €/t (confirmed range 120–150 €/t). Each of the five machines has its own energy cost per tonne.</li>
+            <li data-translate>The local plant at the pilot site is modelled in parallel, with its full equipment investment (specification D.1.3.1), and the net CO₂ result deducts the Refillen footprint (0.47 kg CO₂e/kg).</li>
+          </ul>
+          <h3 data-translate>ANCI-COREPLA fees (valid from 1 January 2026)</h3>
+          <div id="corepla-table" class="analysis-table"></div>
+          <p class="municipal-note" data-translate>The packaging category in the technical settings applies the 2026 fee of its flow, plus the minor-islands supplement when selected.</p>
+        </div>
+      </details>
+    </section>
+      <div class="step-nav">
+        <button type="button" data-goto="results" data-translate>Back</button>
+        <button type="button" data-goto="setup" data-translate>Back to setting up the simulation</button>
+      </div>
+    </section>
+    <footer><p><a href="./legal.html">Privacy and legal notice</a></p>
+      <div class="footer-credits">
+        <div class="footer-project">
+          <img class="funding-logos" id="funding-logos" src="./www/interreg-marittimo.png" width="2043" height="550"
+            alt="Interreg Marittimo IT FR Maritime, co-funded by the European Union" data-translate-alt>
+          <p class="footer-programme" data-translate>Developed for the PLASTRON project of the Interreg Italy–France Maritime 2021–2027 programme.</p>
+        </div>
+        <dl class="footer-people">
+          <div><dt data-translate>Authors</dt>
+            <dd>Christophe Charlier, Eric Guerci, Pedro Lopez-Merino · Université Côte d’Azur, GREDEG-CNRS</dd></div>
+          <div><dt data-translate>Acknowledgements</dt>
+            <dd><span data-translate>The PLASTRON partners who shaped the model:</span> Massimiliano Di Mattia (ARRR), Irene Mari (CISPEL), Stefano Becherini and Pietro Carli (REVET).</dd></div>
+        </dl>
+      </div>
+    </footer>
+  </main>
+  <noscript>This simulator needs JavaScript to calculate material flows and costs.</noscript>
+</body>
+</html>
